@@ -1,32 +1,33 @@
-import type { SavedScenario } from '../types/calculator';
+import type { SavedRecord } from '../types/calculator';
 
-const SCENARIOS_KEY = 'suixintui_roi_scenarios_v1';
+const STORAGE_KEY = 'suixintui_creator_roi_records_v2';
 
-export function loadSavedScenarios(): SavedScenario[] {
+export function loadSavedRecords(): SavedRecord[] {
   try {
-    const raw = window.localStorage.getItem(SCENARIOS_KEY);
+    const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return parsed.filter(
-      (item): item is SavedScenario =>
+      (item): item is SavedRecord =>
         item &&
         typeof item.id === 'string' &&
         typeof item.name === 'string' &&
-        (item.role === 'merchant' || item.role === 'creator') &&
+        item.inputs &&
+        typeof item.inputs.commissionRate === 'number' &&
         item.snapshot &&
-        typeof item.snapshot.totalSpend === 'number'
+        typeof item.snapshot.netProfit === 'number'
     );
   } catch {
     return [];
   }
 }
 
-export function saveScenariosToStorage(scenarios: SavedScenario[]): void {
+export function saveRecordsToStorage(records: SavedRecord[]): void {
   try {
-    window.localStorage.setItem(SCENARIOS_KEY, JSON.stringify(scenarios));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
   } catch {
-    // Ignore storage quota errors in restricted environments
+    // Ignore storage quota errors
   }
 }
 
